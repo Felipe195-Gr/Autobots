@@ -1,4 +1,3 @@
-
 const express = require("express");
 const path = require("path");
 
@@ -17,6 +16,11 @@ app.get("/api/status", (req, res) => {
         mensagem: "API da Autobots funcionando!"
     });
 });
+
+// Rotas da API
+app.use("/api/categorias", require("./routes/categorias"));
+app.use("/api/produtos", require("./routes/produtos"));
+app.use("/api/contatos", require("./routes/contatos"));
 
 // Inicia o servidor
 const PORT = process.env.PORT || 3000;

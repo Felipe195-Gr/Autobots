@@ -1,3 +1,4 @@
+
 /* Configurações gerais */
 * {
     margin: 0;
@@ -391,6 +392,224 @@ footer {
 
 @media (max-width: 768px) {
     .contato-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Catálogo: mensagens e descrição ===== */
+.sem-resultados.erro-carga {
+    color: #b51d2a;
+    font-weight: bold;
+}
+
+.produto .descricao {
+    color: #444;
+    font-size: 15px;
+}
+
+.resultado.falha {
+    color: #b51d2a;
+}
+
+/* ===== Rodapé: link da área administrativa ===== */
+footer p + p {
+    margin-top: 6px;
+}
+
+.link-admin {
+    color: #bbb;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.link-admin:hover {
+    color: #e32636;
+}
+
+/* ===== Área administrativa ===== */
+.pagina-admin {
+    padding-top: 55px;
+    padding-bottom: 70px;
+}
+
+.pagina-admin h1 {
+    font-size: 34px;
+    margin-bottom: 8px;
+}
+
+.formulario-admin {
+    max-width: 700px;
+}
+
+.formulario-admin h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.acoes-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.botao-secundario {
+    background-color: white;
+    color: #222;
+    border: 1px solid #aaa;
+    padding: 13px 25px;
+    border-radius: 5px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botao-secundario:hover {
+    background-color: #eee;
+}
+
+.titulo-tabela {
+    margin-top: 50px;
+    font-size: 24px;
+}
+
+.contador-admin {
+    color: #555;
+    margin-top: 4px;
+}
+
+.tabela-rolagem {
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+.tabela-admin {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tabela-admin th,
+.tabela-admin td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.tabela-admin th {
+    background-color: #111;
+    color: white;
+}
+
+.tabela-vazia {
+    text-align: center;
+    color: #555;
+    padding: 30px;
+}
+
+.tabela-admin .acoes {
+    display: flex;
+    gap: 8px;
+}
+
+.botao-pequeno {
+    background-color: white;
+    color: #222;
+    border: 1px solid #aaa;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.botao-pequeno:hover {
+    background-color: #eee;
+}
+
+.botao-pequeno.perigo {
+    color: #b51d2a;
+    border-color: #b51d2a;
+}
+
+.botao-pequeno.perigo:hover {
+    background-color: #b51d2a;
+    color: white;
+}
+
+/* ===== Página inicial: acabamento ===== */
+.hero {
+    border-bottom: 5px solid #e32636;
+}
+
+a.categoria {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.destaques {
+    padding-bottom: 65px;
+    text-align: center;
+}
+
+.destaques h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.destaques .produtos-lista {
+    margin: 35px 0;
+    text-align: left;
+}
+
+.diferenciais {
+    background-color: #111;
+    color: white;
+    padding: 60px 0;
+    margin-bottom: 65px;
+}
+
+.diferenciais-lista {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    text-align: center;
+}
+
+.diferencial h3 {
+    color: #e32636;
+    margin-bottom: 8px;
+}
+
+.chamada {
+    background-color: #e32636;
+    color: white;
+    text-align: center;
+    padding: 55px 0;
+}
+
+.chamada h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.chamada p {
+    margin-bottom: 22px;
+}
+
+.botao.botao-claro {
+    background-color: white;
+    color: #e32636;
+}
+
+.botao.botao-claro:hover {
+    background-color: #f0f0f0;
+}
+
+@media (max-width: 768px) {
+    .diferenciais-lista {
         grid-template-columns: 1fr;
     }
 }

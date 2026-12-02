@@ -1,31 +1,14 @@
-// ===== Catálogo de produtos =====
-// Por enquanto os produtos ficam aqui. Depois vamos buscar
-// esses dados na API (backend + PostgreSQL).
-const produtos = [
-    { id: 1,  nome: "Filtro de óleo",              categoria: "Motor",     origem: "Nacional",   preco: 29.90 },
-    { id: 2,  nome: "Vela de ignição (jogo com 4)", categoria: "Motor",     origem: "Importado",  preco: 119.90 },
-    { id: 3,  nome: "Correia dentada",              categoria: "Motor",     origem: "Nacional",   preco: 89.50 },
-    { id: 4,  nome: "Bomba d'água",                 categoria: "Motor",     origem: "Importado",  preco: 174.00 },
-    { id: 5,  nome: "Pastilha de freio dianteira",  categoria: "Freios",    origem: "Nacional",   preco: 79.90 },
-    { id: 6,  nome: "Disco de freio ventilado",     categoria: "Freios",    origem: "Importado",  preco: 219.90 },
-    { id: 7,  nome: "Fluido de freio DOT 4",        categoria: "Freios",    origem: "Nacional",   preco: 24.90 },
-    { id: 8,  nome: "Cabo de freio de mão",         categoria: "Freios",    origem: "Nacional",   preco: 46.00 },
-    { id: 9,  nome: "Amortecedor dianteiro",        categoria: "Suspensão", origem: "Nacional",   preco: 249.90 },
-    { id: 10, nome: "Mola helicoidal",              categoria: "Suspensão", origem: "Importado",  preco: 189.00 },
-    { id: 11, nome: "Pivô de suspensão",            categoria: "Suspensão", origem: "Nacional",   preco: 64.90 },
-    { id: 12, nome: "Bieleta da barra estabilizadora", categoria: "Suspensão", origem: "Importado", preco: 54.90 }
-];
+// =====================================================
+// Autobots - JavaScript das páginas públicas
+// (catálogo de produtos e formulário de contato)
+// Os dados vêm da API (backend + PostgreSQL).
+// =====================================================
 
-// Pega os elementos da página. Na página inicial eles não existem,
-// então o código abaixo só roda na página de produtos.
-const campoBusca = document.getElementById("busca");
-const filtroCategoria = document.getElementById("filtro-categoria");
-const listaProdutos = document.getElementById("lista-produtos");
-const contador = document.getElementById("contador");
+// ----- Funções auxiliares -----
 
 // Transforma 29.9 em "R$ 29,90"
 function formatarPreco(valor) {
-    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 // Remove acentos e deixa em minúsculas, para "suspensao" achar "Suspensão"
@@ -36,24 +19,63 @@ function normalizar(texto) {
         .toLowerCase();
 }
 
+// Cria um elemento com classe e texto (textContent evita problemas
+// com caracteres especiais vindos do banco)
+function criarElemento(tag, classe, texto) {
+    const elemento = document.createElement(tag);
+    if (classe) elemento.className = classe;
+    if (texto !== undefined) elemento.textContent = texto;
+    return elemento;
+}
+
+// Monta o cartão de um produto (usado no catálogo e nos destaques da página inicial)
+function criarCartaoProduto(produto) {
+    const cartao = criarElemento("article", "produto");
+    cartao.appendChild(criarElemento("span", "categoria-tag", produto.categoria));
+    cartao.appendChild(criarElemento("h3", "", produto.nome));
+    if (produto.descricao) {
+        cartao.appendChild(criarElemento("p", "descricao", produto.descricao));
+    }
+    cartao.appendChild(criarElemento("span", "origem", produto.origem));
+    cartao.appendChild(criarElemento("span", "preco", formatarPreco(produto.preco)));
+    return cartao;
+}
+
+// =====================================================
+// Página de produtos
+// =====================================================
+const campoBusca = document.getElementById("busca");
+const filtroCategoria = document.getElementById("filtro-categoria");
+const listaProdutos = document.getElementById("lista-produtos");
+const contador = document.getElementById("contador");
+
+let todosProdutos = [];
+
+// Mostra uma mensagem no lugar da lista (carregando, erro, vazio)
+function mostrarMensagem(texto, ehErro) {
+    const aviso = criarElemento("p", ehErro ? "sem-resultados erro-carga" : "sem-resultados", texto);
+    listaProdutos.replaceChildren(aviso);
+}
+
+// Preenche o filtro de categorias com as categorias do banco
+function preencherCategorias(categorias) {
+    categorias.forEach(function (categoria) {
+        const opcao = criarElemento("option", "", categoria.nome);
+        opcao.value = categoria.nome;
+        filtroCategoria.appendChild(opcao);
+    });
+}
+
 // Desenha os produtos na tela
 function mostrarProdutos(lista) {
-    listaProdutos.innerHTML = "";
+    listaProdutos.replaceChildren();
 
     if (lista.length === 0) {
-        listaProdutos.innerHTML =
-            '<p class="sem-resultados">Nenhuma peça encontrada. Tente outro nome ou escolha "Todas as categorias".</p>';
+        mostrarMensagem('Nenhuma peça encontrada. Tente outro nome ou escolha "Todas as categorias".');
     }
 
     lista.forEach(function (produto) {
-        const cartao = document.createElement("article");
-        cartao.className = "produto";
-        cartao.innerHTML =
-            '<span class="categoria-tag">' + produto.categoria + "</span>" +
-            "<h3>" + produto.nome + "</h3>" +
-            '<span class="origem">' + produto.origem + "</span>" +
-            '<span class="preco">' + formatarPreco(produto.preco) + "</span>";
-        listaProdutos.appendChild(cartao);
+        listaProdutos.appendChild(criarCartaoProduto(produto));
     });
 
     contador.textContent =
@@ -65,23 +87,58 @@ function filtrarProdutos() {
     const termo = normalizar(campoBusca.value.trim());
     const categoria = filtroCategoria.value;
 
-    const filtrados = produtos.filter(function (produto) {
-        const bateNome = normalizar(produto.nome).includes(termo);
+    const filtrados = todosProdutos.filter(function (produto) {
+        // a busca olha o nome, a categoria e a descrição da peça
+        const textoDoProduto = produto.nome + " " + produto.categoria + " " + (produto.descricao || "");
+        const bateBusca = normalizar(textoDoProduto).includes(termo);
         const bateCategoria = categoria === "todas" || produto.categoria === categoria;
-        return bateNome && bateCategoria;
+        return bateBusca && bateCategoria;
     });
 
     mostrarProdutos(filtrados);
 }
 
-if (listaProdutos) {
-    campoBusca.addEventListener("input", filtrarProdutos);
-    filtroCategoria.addEventListener("change", filtrarProdutos);
-    filtrarProdutos(); // mostra todos ao abrir a página
+// Busca os dados na API e liga a busca e o filtro
+async function iniciarCatalogo() {
+    mostrarMensagem("Carregando produtos...");
+
+    try {
+        const respostas = await Promise.all([
+            fetch("/api/produtos"),
+            fetch("/api/categorias")
+        ]);
+
+        if (!respostas[0].ok || !respostas[1].ok) {
+            throw new Error("Resposta inválida da API");
+        }
+
+        todosProdutos = await respostas[0].json();
+        preencherCategorias(await respostas[1].json());
+
+        // Vindo da página inicial, a categoria já chega escolhida (?categoria=Motor)
+        const categoriaDaUrl = new URLSearchParams(window.location.search).get("categoria");
+        if (categoriaDaUrl) {
+            filtroCategoria.value = categoriaDaUrl;
+            if (filtroCategoria.value !== categoriaDaUrl) filtroCategoria.value = "todas";
+        }
+
+        campoBusca.addEventListener("input", filtrarProdutos);
+        filtroCategoria.addEventListener("change", filtrarProdutos);
+        filtrarProdutos();
+    } catch (erro) {
+        console.error(erro);
+        contador.textContent = "";
+        mostrarMensagem("Não foi possível carregar os produtos agora. Tente novamente em instantes.", true);
+    }
 }
 
-// ===== Formulário de contato =====
-// Só roda na página contato.html (nas outras o formulário não existe).
+if (listaProdutos) {
+    iniciarCatalogo();
+}
+
+// =====================================================
+// Formulário de contato
+// =====================================================
 const formContato = document.getElementById("form-contato");
 
 // Mostra ou limpa a mensagem de erro de um campo
@@ -98,6 +155,7 @@ function validarContato() {
 
     const nome = document.getElementById("nome").value.trim();
     const email = document.getElementById("email").value.trim();
+    const telefone = document.getElementById("telefone").value.trim();
     const assunto = document.getElementById("assunto").value;
     const mensagem = document.getElementById("mensagem").value.trim();
 
@@ -114,6 +172,13 @@ function validarContato() {
         valido = false;
     } else {
         definirErro("email", "");
+    }
+
+    if (telefone.replace(/\D/g, "").length < 10) {
+        definirErro("telefone", "Informe um telefone com DDD, por exemplo (00) 00000-0000.");
+        valido = false;
+    } else {
+        definirErro("telefone", "");
     }
 
     if (assunto === "") {
@@ -134,17 +199,74 @@ function validarContato() {
 }
 
 if (formContato) {
-    formContato.addEventListener("submit", function (evento) {
+    formContato.addEventListener("submit", async function (evento) {
         evento.preventDefault(); // impede a página de recarregar
 
         const resultado = document.getElementById("resultado-contato");
+        const botao = formContato.querySelector("button[type='submit']");
         resultado.textContent = "";
+        resultado.classList.remove("falha");
 
-        if (validarContato()) {
-            // Por enquanto a mensagem não é enviada para lugar nenhum.
-            // Quando o backend estiver pronto, o envio entra aqui.
-            resultado.textContent = "Mensagem pronta para envio. Obrigado pelo contato!";
+        if (!validarContato()) return;
+
+        // O assunto não tem coluna própria no banco, então vai junto da mensagem
+        const assunto = document.getElementById("assunto").value;
+        const dados = {
+            nome: document.getElementById("nome").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            telefone: document.getElementById("telefone").value.trim(),
+            mensagem: "Assunto: " + assunto + "\n\n" + document.getElementById("mensagem").value.trim()
+        };
+
+        botao.disabled = true;
+        botao.textContent = "Enviando...";
+
+        try {
+            const resposta = await fetch("/api/contatos", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dados)
+            });
+            const corpo = await resposta.json().catch(function () { return {}; });
+
+            if (!resposta.ok) {
+                throw new Error(corpo.erro || "Não foi possível enviar sua mensagem. Tente novamente.");
+            }
+
+            resultado.textContent = "Mensagem enviada com sucesso! Entraremos em contato em breve.";
             formContato.reset();
+        } catch (erro) {
+            resultado.classList.add("falha");
+            resultado.textContent = erro instanceof TypeError
+                ? "Não foi possível conectar ao servidor. Tente novamente em instantes."
+                : erro.message;
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "Enviar mensagem";
         }
     });
+}
+
+// =====================================================
+// Destaques da página inicial
+// =====================================================
+const listaDestaques = document.getElementById("destaques-lista");
+
+async function carregarDestaques() {
+    try {
+        const resposta = await fetch("/api/produtos");
+        if (!resposta.ok) throw new Error("Resposta inválida da API");
+        const todos = await resposta.json();
+        todos.slice(0, 4).forEach(function (produto) {
+            listaDestaques.appendChild(criarCartaoProduto(produto));
+        });
+    } catch (erro) {
+        console.error(erro);
+        // Se a API não responder, a seção simplesmente some da página
+        listaDestaques.closest(".destaques").hidden = true;
+    }
+}
+
+if (listaDestaques) {
+    carregarDestaques();
 }
