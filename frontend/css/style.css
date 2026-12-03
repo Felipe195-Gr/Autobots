@@ -634,6 +634,7 @@ a.categoria {
 #erro-senha {
     margin-top: 12px;
 }
+<<<<<<< HEAD
 
 
 /* ===== Ajustes da tela de contato ===== */
@@ -649,3 +650,5 @@ a.categoria {
   .pagina-contato h1 { font-size: 28px; }
   .contato-layout .formulario, .info-contato { padding: 20px; }
 }
+=======
+>>>>>>> 90e5a7aa904b3e35977721c61cd6b98411ff8dfe
