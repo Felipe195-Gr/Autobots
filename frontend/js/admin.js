@@ -3,6 +3,12 @@
 // Cadastrar, alterar e remover produtos pela API.
 // =====================================================
 
+const telaSenha = document.getElementById("tela-senha");
+const formSenha = document.getElementById("form-senha");
+const campoSenha = document.getElementById("senha-admin");
+const erroSenha = document.getElementById("erro-senha");
+const areaAdmin = document.getElementById("area-admin");
+
 const form = document.getElementById("form-produto");
 const tituloForm = document.getElementById("titulo-form");
 const campoId = document.getElementById("produto-id");

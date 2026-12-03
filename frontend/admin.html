@@ -22,7 +22,20 @@
         </div>
     </header>
 
-    <main class="pagina-admin container">
+    <main id="tela-senha" class="pagina-admin container">
+        <form id="form-senha" class="formulario formulario-admin" novalidate>
+            <h1>Acesso administrativo</h1>
+            <p>Digite a senha para acessar o cadastro de produtos.</p>
+            <div class="campo">
+                <label for="senha-admin">Senha</label>
+                <input type="password" id="senha-admin" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="botao">Entrar</button>
+            <p id="erro-senha" class="erro" role="alert"></p>
+        </form>
+    </main>
+
+    <main id="area-admin" class="pagina-admin container" hidden>
         <h1>Área administrativa</h1>
         <p>Cadastre, altere e remova os produtos do catálogo. As mudanças aparecem na página de produtos.</p>
 

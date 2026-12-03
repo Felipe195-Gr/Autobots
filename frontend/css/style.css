@@ -613,3 +613,24 @@ a.categoria {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ===== Tela de senha da área administrativa ===== */
+#tela-senha .formulario-admin {
+    max-width: 450px;
+}
+
+#tela-senha h1 {
+    margin-bottom: 10px;
+}
+
+#tela-senha .botao {
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+#erro-senha {
+    margin-top: 12px;
+}
