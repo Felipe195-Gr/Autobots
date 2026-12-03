@@ -613,3 +613,39 @@ a.categoria {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ===== Tela de senha da área administrativa ===== */
+#tela-senha .formulario-admin {
+    max-width: 450px;
+}
+
+#tela-senha h1 {
+    margin-bottom: 10px;
+}
+
+#tela-senha .botao {
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+#erro-senha {
+    margin-top: 12px;
+}
+
+
+/* ===== Ajustes da tela de contato ===== */
+.pagina-contato > p { line-height: 1.6; }
+.contato-layout { width: 100%; }
+.contato-layout .formulario { min-width: 0; }
+.campo input, .campo select, .campo textarea { width: 100%; box-sizing: border-box; }
+.formulario .botao:disabled { cursor: wait; opacity: 0.7; }
+.whatsapp-contato { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; }
+.whatsapp-contato img { display: inline-block; width: 20px; height: 20px; object-fit: contain; vertical-align: middle; }
+@media (max-width: 480px) {
+  .pagina-contato { padding-top: 32px; padding-bottom: 45px; }
+  .pagina-contato h1 { font-size: 28px; }
+  .contato-layout .formulario, .info-contato { padding: 20px; }
+}

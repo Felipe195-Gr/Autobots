@@ -141,108 +141,99 @@ if (listaProdutos) {
 // =====================================================
 const formContato = document.getElementById("form-contato");
 
-// Mostra ou limpa a mensagem de erro de um campo
-function definirErro(idCampo, mensagem) {
-    const campo = document.getElementById(idCampo);
-    const erro = document.getElementById("erro-" + idCampo);
-    erro.textContent = mensagem;
-    campo.parentElement.classList.toggle("com-erro", mensagem !== "");
-}
-
-// Confere os campos. Devolve true se estiver tudo certo.
-function validarContato() {
-    let valido = true;
-
-    const nome = document.getElementById("nome").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const telefone = document.getElementById("telefone").value.trim();
-    const assunto = document.getElementById("assunto").value;
-    const mensagem = document.getElementById("mensagem").value.trim();
-
-    if (nome.length < 3) {
-        definirErro("nome", "Informe seu nome (mínimo de 3 letras).");
-        valido = false;
-    } else {
-        definirErro("nome", "");
-    }
-
-    const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formatoEmail.test(email)) {
-        definirErro("email", "Informe um e-mail válido, como nome@exemplo.com.");
-        valido = false;
-    } else {
-        definirErro("email", "");
-    }
-
-    if (telefone.replace(/\D/g, "").length < 10) {
-        definirErro("telefone", "Informe um telefone com DDD, por exemplo (00) 00000-0000.");
-        valido = false;
-    } else {
-        definirErro("telefone", "");
-    }
-
-    if (assunto === "") {
-        definirErro("assunto", "Escolha um assunto.");
-        valido = false;
-    } else {
-        definirErro("assunto", "");
-    }
-
-    if (mensagem.length < 10) {
-        definirErro("mensagem", "Escreva sua mensagem (mínimo de 10 caracteres).");
-        valido = false;
-    } else {
-        definirErro("mensagem", "");
-    }
-
-    return valido;
-}
-
 if (formContato) {
-    formContato.addEventListener("submit", async function (evento) {
-        evento.preventDefault(); // impede a página de recarregar
+    const camposContato = ["nome", "email", "telefone", "assunto", "mensagem"];
 
+    function definirErroContato(idCampo, mensagem) {
+        const campo = document.getElementById(idCampo);
+        const erro = document.getElementById("erro-" + idCampo);
+        if (!campo || !erro) return;
+        erro.textContent = mensagem;
+        campo.setAttribute("aria-invalid", mensagem ? "true" : "false");
+        campo.parentElement.classList.toggle("com-erro", Boolean(mensagem));
+    }
+
+    function validarContato() {
+        const valores = {};
+        camposContato.forEach(id => {
+            const campo = document.getElementById(id);
+            valores[id] = campo ? campo.value.trim() : "";
+        });
+        let valido = true;
+        const regras = {
+            nome: valores.nome.length >= 3,
+            email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valores.email),
+            telefone: valores.telefone.replace(/\D/g, "").length >= 10,
+            assunto: valores.assunto !== "",
+            mensagem: valores.mensagem.length >= 10
+        };
+        const mensagens = {
+            nome: "Informe seu nome (mínimo de 3 letras).",
+            email: "Informe um e-mail válido, como nome@exemplo.com.",
+            telefone: "Informe um telefone com DDD.",
+            assunto: "Escolha um assunto.",
+            mensagem: "Escreva sua mensagem (mínimo de 10 caracteres)."
+        };
+        camposContato.forEach(id => {
+            definirErroContato(id, regras[id] ? "" : mensagens[id]);
+            if (!regras[id]) valido = false;
+        });
+        return { valido, valores };
+    }
+
+    formContato.addEventListener("submit", async function (evento) {
+        evento.preventDefault();
         const resultado = document.getElementById("resultado-contato");
         const botao = formContato.querySelector("button[type='submit']");
+        if (!resultado || !botao) return;
         resultado.textContent = "";
         resultado.classList.remove("falha");
 
-        if (!validarContato()) return;
+        const validacao = validarContato();
+        if (!validacao.valido) {
+            const primeiroErro = formContato.querySelector('[aria-invalid="true"]');
+            if (primeiroErro) primeiroErro.focus();
+            return;
+        }
 
-        // O assunto não tem coluna própria no banco, então vai junto da mensagem
-        const assunto = document.getElementById("assunto").value;
         const dados = {
-            nome: document.getElementById("nome").value.trim(),
-            email: document.getElementById("email").value.trim(),
-            telefone: document.getElementById("telefone").value.trim(),
-            mensagem: "Assunto: " + assunto + "\n\n" + document.getElementById("mensagem").value.trim()
+            nome: validacao.valores.nome,
+            email: validacao.valores.email,
+            telefone: validacao.valores.telefone,
+            mensagem: "Assunto: " + validacao.valores.assunto + "\n\n" + validacao.valores.mensagem
         };
-
         botao.disabled = true;
         botao.textContent = "Enviando...";
-
+        botao.setAttribute("aria-busy", "true");
         try {
             const resposta = await fetch("/api/contatos", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(dados)
             });
-            const corpo = await resposta.json().catch(function () { return {}; });
-
-            if (!resposta.ok) {
-                throw new Error(corpo.erro || "Não foi possível enviar sua mensagem. Tente novamente.");
-            }
-
+            const corpo = await resposta.json().catch(() => ({}));
+            if (!resposta.ok) throw new Error(corpo.erro || "Não foi possível enviar sua mensagem. Tente novamente.");
             resultado.textContent = "Mensagem enviada com sucesso! Entraremos em contato em breve.";
             formContato.reset();
+            camposContato.forEach(id => definirErroContato(id, ""));
         } catch (erro) {
+            console.error("Erro ao enviar contato:", erro);
             resultado.classList.add("falha");
             resultado.textContent = erro instanceof TypeError
-                ? "Não foi possível conectar ao servidor. Tente novamente em instantes."
+                ? "Não foi possível conectar ao servidor. Verifique se o sistema está iniciado e tente novamente."
                 : erro.message;
         } finally {
             botao.disabled = false;
             botao.textContent = "Enviar mensagem";
+            botao.removeAttribute("aria-busy");
+        }
+    });
+
+    camposContato.forEach(id => {
+        const campo = document.getElementById(id);
+        if (campo) {
+            campo.addEventListener("input", () => definirErroContato(id, ""));
+            campo.addEventListener("change", () => definirErroContato(id, ""));
         }
     });
 }

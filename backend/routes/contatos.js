@@ -5,12 +5,16 @@ const router = express.Router();
 
 // POST /api/contatos  -> salva a mensagem do formulário de contato
 router.post("/", async (req, res) => {
-    const { nome, email, telefone, mensagem } = req.body;
+    const dados = req.body || {};
+    const nome = typeof dados.nome === "string" ? dados.nome.trim() : "";
+    const email = typeof dados.email === "string" ? dados.email.trim() : "";
+    const telefone = typeof dados.telefone === "string" ? dados.telefone.trim() : "";
+    const mensagem = typeof dados.mensagem === "string" ? dados.mensagem.trim() : "";
 
-    if (!nome || nome.trim().length < 3) return res.status(400).json({ erro: "Informe seu nome." });
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ erro: "Informe um e-mail válido." });
-    if (!telefone || telefone.replace(/\D/g, "").length < 10) return res.status(400).json({ erro: "Informe um telefone válido, com DDD." });
-    if (!mensagem || mensagem.trim().length < 10) return res.status(400).json({ erro: "Escreva uma mensagem com pelo menos 10 caracteres." });
+    if (nome.length < 3) return res.status(400).json({ erro: "Informe seu nome (mínimo de 3 caracteres)." });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ erro: "Informe um e-mail válido." });
+    if (telefone.replace(/\D/g, "").length < 10) return res.status(400).json({ erro: "Informe um telefone válido, com DDD." });
+    if (mensagem.length < 10) return res.status(400).json({ erro: "Escreva uma mensagem com pelo menos 10 caracteres." });
 
     try {
         await pool.query(

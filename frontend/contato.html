@@ -31,25 +31,25 @@
         <form id="form-contato" class="formulario" novalidate>
             <div class="campo">
                 <label for="nome">Nome</label>
-                <input type="text" id="nome" name="nome" autocomplete="name">
+                <input type="text" id="nome" name="nome" autocomplete="name" required minlength="3" aria-describedby="erro-nome">
                 <span class="erro" id="erro-nome"></span>
             </div>
 
             <div class="campo">
                 <label for="email">E-mail</label>
-                <input type="email" id="email" name="email" autocomplete="email">
+                <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="erro-email">
                 <span class="erro" id="erro-email"></span>
             </div>
 
             <div class="campo">
                 <label for="telefone">Telefone</label>
-                <input type="tel" id="telefone" name="telefone" autocomplete="tel" placeholder="(00) 00000-0000">
+                <input type="tel" id="telefone" name="telefone" autocomplete="tel" placeholder="(00) 00000-0000" required aria-describedby="erro-telefone">
                 <span class="erro" id="erro-telefone"></span>
             </div>
 
             <div class="campo">
                 <label for="assunto">Assunto</label>
-                <select id="assunto" name="assunto">
+                <select id="assunto" name="assunto" required aria-describedby="erro-assunto">
                     <option value="">Selecione um assunto</option>
                     <option value="Dúvida sobre uma peça">Dúvida sobre uma peça</option>
                     <option value="Orçamento">Orçamento</option>
@@ -60,13 +60,13 @@
 
             <div class="campo">
                 <label for="mensagem">Mensagem</label>
-                <textarea id="mensagem" name="mensagem" rows="5"></textarea>
+                <textarea id="mensagem" name="mensagem" rows="5" required minlength="10" aria-describedby="erro-mensagem"></textarea>
                 <span class="erro" id="erro-mensagem"></span>
             </div>
 
             <button type="submit" class="botao">Enviar mensagem</button>
 
-            <p id="resultado-contato" class="resultado" role="status"></p>
+            <p id="resultado-contato" class="resultado" role="status" aria-live="polite"></p>
         </form>
 
         <aside class="info-contato" aria-labelledby="titulo-info">
@@ -79,7 +79,7 @@
 
             <div class="info-item">
                 <h3>Telefone e WhatsApp</h3>
-                <p>(00) 0000-0000<br>(00) 90000-0000</p>
+                <p class="telefone-contato">(00) 0000-0000<br><span class="whatsapp-contato"><img src="img/whatsapp.png" alt="WhatsApp" width="20" height="20"><span>(00) 90000-0000</span></span></p>
             </div>
 
             <div class="info-item">
