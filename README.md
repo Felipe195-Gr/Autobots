@@ -18,7 +18,7 @@ Projeto Final da unidade curricular de Desenvolvimento Web (Tecnologia em Análi
 - **Página inicial:** apresentação da loja, categorias, peças em destaque (carregadas do banco) e chamada para contato.
 - **Produtos:** catálogo carregado do banco, com busca por texto e filtro por categoria.
 - **Contato:** formulário (nome, e-mail, telefone, assunto e mensagem) que salva a mensagem no banco e mostra se o envio deu certo ou não. Também traz as informações de atendimento presencial.
-- **Área administrativa (`/admin.html`):** cadastro, alteração e remoção de produtos. Tudo o que é feito ali aparece na página de produtos. Não há login, conforme o enunciado.
+- **Área administrativa (`/admin.html`):** acesso à tela por senha (`admin123`), cadastro, alteração e remoção de produtos. Tudo o que é feito ali aparece na página de produtos. A senha está no JavaScript do navegador e serve apenas como bloqueio visual; não substitui autenticação segura no servidor.
 
 ## Tecnologias
 

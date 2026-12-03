@@ -237,6 +237,30 @@ async function removerProduto(produto) {
     }
 }
 
+// ----- Acesso administrativo -----
+
+// Senha solicitada para acessar a tela administrativa.
+const SENHA_ADMIN = "admin123";
+
+formSenha.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+
+    if (campoSenha.value === SENHA_ADMIN) {
+        erroSenha.textContent = "";
+        telaSenha.hidden = true;
+        areaAdmin.hidden = false;
+        iniciar();
+    } else {
+        erroSenha.textContent = "Senha incorreta. Tente novamente.";
+        campoSenha.value = "";
+        campoSenha.focus();
+    }
+});
+
+campoSenha.addEventListener("input", function () {
+    erroSenha.textContent = "";
+});
+
 // ----- Início -----
 
 async function iniciar() {
@@ -247,5 +271,3 @@ async function iniciar() {
         mostrarResultado(erro.message, false);
     }
 }
-
-iniciar();
